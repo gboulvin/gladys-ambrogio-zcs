@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8f4fb"/>
+      <stop offset="1" stop-color="#cfe8f5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#sky)"/>
+  <circle cx="680" cy="90" r="42" fill="#ffd54a"/>
+  <path d="M0 380 Q200 340 400 372 T800 360 V534 H0 Z" fill="#6fbf4a"/>
+  <path d="M0 430 Q220 396 420 424 T800 410 V534 H0 Z" fill="#4fa335"/>
+  <g stroke="#3c8a28" stroke-width="3" stroke-linecap="round">
+    <path d="M60 470 l-6 -22 M72 470 l2 -24 M84 470 l8 -20"/>
+    <path d="M610 480 l-6 -22 M622 480 l2 -24 M634 480 l8 -20"/>
+    <path d="M330 500 l-6 -22 M342 500 l2 -24 M354 500 l8 -20"/>
+  </g>
+  <!-- the mower -->
+  <g transform="translate(470 330)">
+    <ellipse cx="110" cy="132" rx="120" ry="14" fill="#2e6b21" opacity=".45"/>
+    <path d="M10 100 Q10 40 70 30 L170 30 Q215 34 218 100 Z" fill="#f2711c"/>
+    <path d="M40 98 Q44 56 80 48 L160 48 Q190 52 192 98 Z" fill="#ff9a4d"/>
+    <rect x="96" y="14" width="34" height="18" rx="6" fill="#2b3a42"/>
+    <rect x="4" y="96" width="222" height="16" rx="8" fill="#2b3a42"/>
+    <circle cx="48" cy="120" r="22" fill="#2b3a42"/><circle cx="48" cy="120" r="9" fill="#9aa7ad"/>
+    <circle cx="176" cy="120" r="22" fill="#2b3a42"/><circle cx="176" cy="120" r="9" fill="#9aa7ad"/>
+  </g>
+  <!-- cloud -->
+  <g fill="#ffffff" stroke="#9cc7de" stroke-width="3">
+    <path d="M520 150 a30 30 0 0 1 8 -58 a42 42 0 0 1 80 -8 a34 34 0 0 1 22 66 Z"/>
+  </g>
+  <path d="M552 128 l16 -22 l16 22 M568 106 v40" stroke="#2f80ed" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="48" y="190" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="84" fill="#1d3b4a">Ambrogio</text>
+  <text x="52" y="262" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="56" fill="#f2711c">(ZCS)</text>
+  <text x="52" y="312" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#2b5568">Robotic mowers for Gladys</text>
+</svg>

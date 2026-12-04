@@ -12,6 +12,19 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Ambrogio (ZCS) integration, created from the Gladys JavaScript template.
+- Ambrogio (ZCS) robotic mowers through the ZCS cloud: one device per IMEI with a mowing switch (start / back to the station), the robot state and the error code.
+- Scene triggers: mower state changed, mower error, mower offline.
+- Scene actions: send a command to a mower (mow now, back to the station, cut the border, wake up) and refresh a mower.
+- Dashboard widget showing a mower's state with start and return buttons.
+- Configuration buttons to test the ZCS cloud and to wake up a mower.
+- Manifest, documentation and cover in English, French, German and Spanish.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is already at its latest version (0.16.1), no upgrade was needed.
+
+### Removed
+
+- The demonstration devices, weather provider and demo scene entries of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-ambrogio-zcs/commits/main

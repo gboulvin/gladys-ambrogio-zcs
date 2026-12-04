@@ -3,71 +3,84 @@ import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
 import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { forgetReadings, refreshMower } from '../src/mowers.js';
+import { MOWER_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
+import { CONFIG, fakeCloud, thing } from './helpers.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const widget = WIDGETS[MOWER_STATUS_WIDGET];
+const getContent = (gladys, config = CONFIG, settings = {}) =>
+  widget.get(gladys, { settings, language: 'en', units: 'metric', config });
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+test.beforeEach(() => forgetReadings());
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
+test('the widget asks for the configuration when it is empty', async () => {
+  const content = await getContent(createFakeGladys(), { ...CONFIG, mowers: [] });
+  assert.deepEqual(validateWidgetContent(content), []);
+  assert.equal(content.components[0].type, 'text');
 });
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
+test('the widget waits for the first reading, then shows the state', async (t) => {
+  const gladys = createFakeGladys();
+  const waiting = await getContent(gladys);
+  assert.deepEqual(validateWidgetContent(waiting), []);
+  assert.ok(!waiting.components.some((c) => c.type === 'status'));
+
+  fakeCloud(t, {
+    111: thing(8, { alarms: { robot_state: { state: 4, msg: 9, lat: 48.1, lng: 2.1 } } }),
+  });
+  await refreshMower(gladys, CONFIG, '111');
+  const content = await getContent(gladys);
+  assert.deepEqual(validateWidgetContent(content), []);
+  const status = content.components.find((c) => c.type === 'status');
+  assert.ok(
+    status.items.some((item) => item.color === 'danger'),
+    'an error is shown in red',
+  );
+  assert.ok(status.items.some((item) => item.icon === 'map-pin'));
 });
 
-test('the live tiles reference features the integration publishes', async () => {
+test('the live tile references a feature the integration publishes', async () => {
+  const gladys = createFakeGladys();
   const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+    buildDiscoveredDevices(gladys, CONFIG).flatMap((d) => d.features.map((f) => f.external_id)),
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  const tile = (await getContent(gladys)).components.find((c) => c.device_feature);
+  assert.ok(featureIds.has(tile.device_feature));
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
+test('the widget follows the mower chosen in its settings', async () => {
+  const gladys = createFakeGladys();
+  const config = { ...CONFIG, mowers: ['111', '222'] };
+  const second = buildDiscoveredDevices(gladys, config)[1];
+  const content = await getContent(gladys, config, { device: second.external_id });
+  const button = content.components.find((c) => c.type === 'button');
+  assert.equal(button.action.params.device, second.external_id);
+});
+
+test('every button action is handled and answers a short toast', async (t) => {
+  const calls = fakeCloud(t, { 111: thing(1) });
+  const gladys = createFakeGladys();
+  const buttons = (await getContent(gladys)).components.filter((c) => c.type === 'button');
+  assert.equal(buttons.length, 2);
   for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
+    const message = await widget.action(gladys, {
       actionKey: action.key,
-      params: action.params ?? {},
+      params: action.params,
       settings: {},
-      config,
+      config: CONFIG,
     });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
+    assert.ok(message.en && message.en.length <= 200);
   }
+  const methods = calls.filter((c) => c.command === 'method.exec').map((c) => c.params.method);
+  assert.deepEqual(methods, ['work_now', 'charge_now']);
 });
 
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
-  );
+test('an unknown widget action or mower fails, so the user sees the error', async () => {
+  const gladys = createFakeGladys();
+  const run = (actionKey, params = {}) =>
+    widget.action(gladys, { actionKey, params, settings: {}, config: CONFIG });
+  await assert.rejects(run('unknown'), /Unknown widget action/);
+  await assert.rejects(run('work_now', { device: 'nope' }), /Unknown mower/);
 });
 
 test('refreshWidgets nudges every widget', () => {
