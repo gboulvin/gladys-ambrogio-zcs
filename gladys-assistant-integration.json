@@ -482,7 +482,7 @@
         "de": "Startet das Mähen, schickt den Mäher zur Station, mäht den Rand oder weckt ihn auf.",
         "es": "Inicia el corte, envía el cortacésped a la estación, corta el borde o lo despierta."
       },
-      "timeout_seconds": 180,
+      "timeout_seconds": 120,
       "fields": [
         {
           "key": "device",
@@ -639,7 +639,7 @@
         "es": "Estado de un cortacésped, con botones de corte y vuelta a la estación."
       },
       "icon": "scissors",
-      "action_timeout_seconds": 180,
+      "action_timeout_seconds": 120,
       "settings": [
         {
           "key": "device",
