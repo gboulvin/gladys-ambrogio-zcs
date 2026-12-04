@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
 ### Added
 
 - Ambrogio (ZCS) robotic mowers through the ZCS cloud: one device per IMEI with a mowing switch (start / back to the station), the robot state and the error code.
@@ -27,4 +29,5 @@ the notes of the version's GitHub Release.
 
 - The demonstration devices, weather provider and demo scene entries of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-ambrogio-zcs/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-ambrogio-zcs/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-ambrogio-zcs/releases/tag/v1.1.0

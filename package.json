@@ -1,6 +1,6 @@
 {
   "name": "gladys-ambrogio-zcs",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Gladys Assistant integration for Ambrogio (ZCS) robotic mowers, through the ZCS cloud.",
   "type": "module",
