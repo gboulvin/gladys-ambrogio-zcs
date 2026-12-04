@@ -4,78 +4,115 @@
   "name": "Ambrogio (ZCS)",
   "description": {
     "en": "Robots tondeuses Ambrogio",
-    "fr": "Intégration Ambrogio (ZCS) pour Gladys Assistant.",
-    "de": "Ambrogio (ZCS)-Integration für Gladys Assistant.",
-    "es": "Integración de Ambrogio (ZCS) para Gladys Assistant."
+    "fr": "Pilotez vos robots tondeuses Ambrogio (ZCS) via le cloud",
+    "de": "Steuere deine Ambrogio-Mähroboter (ZCS) über die Cloud",
+    "es": "Controla tus robots cortacésped Ambrogio (ZCS) desde la nube"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-ambrogio-zcs:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-ambrogio-zcs/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Mowers are read from the ZCS cloud, the same service as the Ambrogio / Techline / Wiper Connect apps. Enter your ZCS client key, the application token, and the IMEI of each mower (one per line or separated by commas).",
+        "fr": "Les tondeuses sont lues dans le cloud ZCS, le même service que les applications Connect Ambrogio / Techline / Wiper. Saisissez votre clé client ZCS, le jeton d'application et l'IMEI de chaque tondeuse (un par ligne ou séparés par des virgules).",
+        "de": "Die Mäher werden aus der ZCS-Cloud gelesen, dem Dienst der Connect-Apps von Ambrogio / Techline / Wiper. Gib deinen ZCS-Client-Key, das Anwendungs-Token und die IMEI jedes Mähers ein (eine pro Zeile oder durch Kommas getrennt).",
+        "es": "Los cortacéspedes se leen en la nube ZCS, el servicio de las apps Connect de Ambrogio / Techline / Wiper. Indica tu clave de cliente ZCS, el token de la aplicación y el IMEI de cada cortacésped (uno por línea o separados por comas)."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/ufozone/ha-zcs-mower",
+          "label": {
+            "en": "ZCS cloud setup guide (Home Assistant integration)",
+            "fr": "Guide du cloud ZCS (intégration Home Assistant)",
+            "de": "Anleitung zur ZCS-Cloud (Home-Assistant-Integration)",
+            "es": "Guía de la nube ZCS (integración de Home Assistant)"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "client_key",
+      "type": "secret",
+      "label": {
+        "en": "ZCS client key",
+        "fr": "Clé client ZCS",
+        "de": "ZCS-Client-Key",
+        "es": "Clave de cliente ZCS"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Client key of your ZCS cloud account.",
+        "fr": "Clé client de votre compte cloud ZCS.",
+        "de": "Client-Key deines ZCS-Cloud-Kontos.",
+        "es": "Clave de cliente de tu cuenta de la nube ZCS."
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "app_token",
+      "type": "secret",
+      "label": {
+        "en": "Application token",
+        "fr": "Jeton d’application",
+        "de": "Anwendungs-Token",
+        "es": "Token de la aplicación"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "Application token of the ZCS cloud API.",
+        "fr": "Jeton d’application de l’API du cloud ZCS.",
+        "de": "Anwendungs-Token der ZCS-Cloud-API.",
+        "es": "Token de aplicación de la API de la nube ZCS."
+      },
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "key": "imeis",
+      "type": "string",
+      "label": {
+        "en": "Mower IMEI(s)",
+        "fr": "IMEI des tondeuses",
+        "de": "IMEI der Mäher",
+        "es": "IMEI de los cortacéspedes"
+      },
+      "description": {
+        "en": "IMEI of the Connect module of each mower, separated by commas.",
+        "fr": "IMEI du module Connect de chaque tondeuse, séparés par des virgules.",
+        "de": "IMEI des Connect-Moduls jedes Mähers, durch Kommas getrennt.",
+        "es": "IMEI del módulo Connect de cada cortacésped, separados por comas."
+      },
+      "placeholder": {
+        "en": "e.g. 351234567890123",
+        "fr": "ex. 351234567890123",
+        "de": "z. B. 351234567890123",
+        "es": "p. ej. 351234567890123"
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often mowers are read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture des tondeuses, en secondes (une minute minimum).",
+        "de": "Wie oft die Mäher gelesen werden, in Sekunden (mindestens eine Minute).",
+        "es": "Con qué frecuencia se leen los cortacéspedes, en segundos (mínimo un minuto)."
       },
       "required": false,
       "default": 300,
@@ -85,19 +122,35 @@
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "key": "test_connection",
+      "label": {
+        "en": "Test the ZCS cloud",
+        "fr": "Tester le cloud ZCS",
+        "de": "ZCS-Cloud testen",
+        "es": "Probar la nube ZCS"
+      },
+      "timeout_seconds": 60
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "wake_up",
+      "label": {
+        "en": "Wake up a mower",
+        "fr": "Réveiller une tondeuse",
+        "de": "Mäher aufwecken",
+        "es": "Despertar un cortacésped"
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mäher",
+            "es": "Cortacésped"
+          },
           "required": true
         }
       ]
@@ -105,75 +158,502 @@
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "mower_state_changed",
+      "label": {
+        "en": "Mower state changed",
+        "fr": "État de la tondeuse modifié",
+        "de": "Mäherstatus geändert",
+        "es": "Estado del cortacésped modificado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A mower changed state (started mowing, back at the station...).",
+        "fr": "Une tondeuse a changé d’état (début de tonte, retour à la station...).",
+        "de": "Ein Mäher hat den Status gewechselt (Mähbeginn, zurück an der Station ...).",
+        "es": "Un cortacésped cambió de estado (empieza a cortar, vuelve a la estación...)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mäher",
+            "es": "Cortacésped"
+          },
+          "required": false
         },
         {
-          "key": "target",
+          "key": "state",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "unknown",
+              "label": {
+                "en": "Unknown",
+                "fr": "Inconnu",
+                "de": "Unbekannt",
+                "es": "Desconocido"
+              }
+            },
+            {
+              "value": "charge",
+              "label": {
+                "en": "Charging",
+                "fr": "En charge",
+                "de": "Lädt",
+                "es": "Cargando"
+              }
+            },
+            {
+              "value": "work",
+              "label": {
+                "en": "Mowing",
+                "fr": "Tonte en cours",
+                "de": "Mäht",
+                "es": "Cortando"
+              }
+            },
+            {
+              "value": "pause",
+              "label": {
+                "en": "Paused",
+                "fr": "En pause",
+                "de": "Pausiert",
+                "es": "En pausa"
+              }
+            },
+            {
+              "value": "fail",
+              "label": {
+                "en": "Error",
+                "fr": "Erreur",
+                "de": "Fehler",
+                "es": "Error"
+              }
+            },
+            {
+              "value": "nosignal",
+              "label": {
+                "en": "No signal",
+                "fr": "Pas de signal",
+                "de": "Kein Signal",
+                "es": "Sin señal"
+              }
+            },
+            {
+              "value": "gotostation",
+              "label": {
+                "en": "Returning to the station",
+                "fr": "Retour à la station",
+                "de": "Fährt zur Station",
+                "es": "Volviendo a la estación"
+              }
+            },
+            {
+              "value": "gotoarea",
+              "label": {
+                "en": "Going to the mowing area",
+                "fr": "Rejoint la zone de tonte",
+                "de": "Fährt zur Mähfläche",
+                "es": "Yendo a la zona de corte"
+              }
+            },
+            {
+              "value": "bordercut",
+              "label": {
+                "en": "Cutting the border",
+                "fr": "Tonte de la bordure",
+                "de": "Mäht den Rand",
+                "es": "Cortando el borde"
+              }
+            },
+            {
+              "value": "expired",
+              "label": {
+                "en": "Plan expired",
+                "fr": "Abonnement expiré",
+                "de": "Abo abgelaufen",
+                "es": "Plan caducado"
+              }
+            },
+            {
+              "value": "renewed",
+              "label": {
+                "en": "Plan renewed",
+                "fr": "Abonnement renouvelé",
+                "de": "Abo verlängert",
+                "es": "Plan renovado"
+              }
+            },
+            {
+              "value": "work_standby",
+              "label": {
+                "en": "Mowing (standby)",
+                "fr": "Tonte (veille)",
+                "de": "Mäht (Standby)",
+                "es": "Cortando (espera)"
+              }
+            },
+            {
+              "value": "hot_temperature",
+              "label": {
+                "en": "Too hot",
+                "fr": "Trop chaud",
+                "de": "Zu heiß",
+                "es": "Demasiado calor"
+              }
+            },
+            {
+              "value": "mapping_started",
+              "label": {
+                "en": "Mapping started",
+                "fr": "Cartographie démarrée",
+                "de": "Kartierung gestartet",
+                "es": "Mapeo iniciado"
+              }
+            },
+            {
+              "value": "mapping_ended",
+              "label": {
+                "en": "Mapping ended",
+                "fr": "Cartographie terminée",
+                "de": "Kartierung beendet",
+                "es": "Mapeo terminado"
+              }
+            },
+            {
+              "value": "migrated",
+              "label": {
+                "en": "Migrated",
+                "fr": "Migré",
+                "de": "Migriert",
+                "es": "Migrado"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "state",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Status",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "previous_state",
+          "type": "string",
+          "label": {
+            "en": "Previous state",
+            "fr": "État précédent",
+            "de": "Vorheriger Status",
+            "es": "Estado anterior"
+          }
+        },
+        {
+          "key": "error_code",
+          "type": "number",
+          "label": {
+            "en": "Error code",
+            "fr": "Code erreur",
+            "de": "Fehlercode",
+            "es": "Código de error"
+          }
+        }
+      ]
+    },
+    {
+      "key": "mower_error",
+      "label": {
+        "en": "Mower error",
+        "fr": "Erreur de la tondeuse",
+        "de": "Mäherfehler",
+        "es": "Error del cortacésped"
+      },
+      "description": {
+        "en": "A mower reported a new error code.",
+        "fr": "Une tondeuse a signalé un nouveau code erreur.",
+        "de": "Ein Mäher hat einen neuen Fehlercode gemeldet.",
+        "es": "Un cortacésped informó de un nuevo código de error."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mäher",
+            "es": "Cortacésped"
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "error_code",
+          "type": "number",
+          "label": {
+            "en": "Error code",
+            "fr": "Code erreur",
+            "de": "Fehlercode",
+            "es": "Código de error"
+          }
+        },
+        {
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Status",
+            "es": "Estado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "mower_offline",
+      "label": {
+        "en": "Mower offline",
+        "fr": "Tondeuse hors ligne",
+        "de": "Mäher offline",
+        "es": "Cortacésped sin conexión"
+      },
+      "description": {
+        "en": "A mower stopped answering the cloud (asleep or out of coverage).",
+        "fr": "Une tondeuse ne répond plus au cloud (en veille ou hors couverture).",
+        "de": "Ein Mäher antwortet der Cloud nicht mehr (Ruhemodus oder kein Empfang).",
+        "es": "Un cortacésped dejó de responder a la nube (en reposo o sin cobertura)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mäher",
+            "es": "Cortacésped"
+          },
+          "required": false
+        }
+      ],
+      "variables": [
+        {
+          "key": "last_communication",
+          "type": "string",
+          "label": {
+            "en": "Last communication",
+            "fr": "Dernière communication",
+            "de": "Letzte Kommunikation",
+            "es": "Última comunicación"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "send_command",
+      "label": {
+        "en": "Send a command to a mower",
+        "fr": "Envoyer une commande à une tondeuse",
+        "de": "Befehl an einen Mäher senden",
+        "es": "Enviar un comando a un cortacésped"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Start mowing, send the mower home, cut the border or wake it up.",
+        "fr": "Lance la tonte, renvoie la tondeuse à la station, tond la bordure ou la réveille.",
+        "de": "Startet das Mähen, schickt den Mäher zur Station, mäht den Rand oder weckt ihn auf.",
+        "es": "Inicia el corte, envía el cortacésped a la estación, corta el borde o lo despierta."
+      },
+      "timeout_seconds": 180,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mäher",
+            "es": "Cortacésped"
+          },
+          "required": true
+        },
+        {
+          "key": "command",
+          "type": "select",
+          "label": {
+            "en": "Command",
+            "fr": "Commande",
+            "de": "Befehl",
+            "es": "Comando"
+          },
+          "required": true,
+          "default": "work_now",
+          "options": [
+            {
+              "value": "work_now",
+              "label": {
+                "en": "Mow now",
+                "fr": "Tondre maintenant",
+                "de": "Jetzt mähen",
+                "es": "Cortar ahora"
+              }
+            },
+            {
+              "value": "charge_now",
+              "label": {
+                "en": "Back to the station",
+                "fr": "Retour à la station",
+                "de": "Zurück zur Station",
+                "es": "Volver a la estación"
+              }
+            },
+            {
+              "value": "border_cut",
+              "label": {
+                "en": "Cut the border",
+                "fr": "Tondre la bordure",
+                "de": "Rand mähen",
+                "es": "Cortar el borde"
+              }
+            },
+            {
+              "value": "wake_up",
+              "label": {
+                "en": "Wake up the mower",
+                "fr": "Réveiller la tondeuse",
+                "de": "Mäher aufwecken",
+                "es": "Despertar el cortacésped"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "sent",
+          "type": "boolean",
+          "label": {
+            "en": "Command sent",
+            "fr": "Commande envoyée",
+            "de": "Befehl gesendet",
+            "es": "Comando enviado"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_mower",
+      "label": {
+        "en": "Refresh a mower",
+        "fr": "Rafraîchir une tondeuse",
+        "de": "Mäher aktualisieren",
+        "es": "Actualizar un cortacésped"
+      },
+      "description": {
+        "en": "Read the mower now and return its state.",
+        "fr": "Lit la tondeuse maintenant et renvoie son état.",
+        "de": "Liest den Mäher jetzt und gibt seinen Status zurück.",
+        "es": "Lee el cortacésped ahora y devuelve su estado."
+      },
+      "timeout_seconds": 60,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mäher",
+            "es": "Cortacésped"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "state",
+          "type": "string",
+          "label": {
+            "en": "State",
+            "fr": "État",
+            "de": "Status",
+            "es": "Estado"
+          }
+        },
+        {
+          "key": "error_code",
+          "type": "number",
+          "label": {
+            "en": "Error code",
+            "fr": "Code erreur",
+            "de": "Fehlercode",
+            "es": "Código de error"
+          }
+        },
+        {
+          "key": "connected",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Online",
+            "fr": "En ligne",
+            "de": "Online",
+            "es": "En línea"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "mower_status",
+      "label": {
+        "en": "Mower",
+        "fr": "Tondeuse",
+        "de": "Mäher",
+        "es": "Cortacésped"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "State of a mower, with start and return-to-station buttons.",
+        "fr": "État d’une tondeuse, avec boutons de tonte et de retour à la station.",
+        "de": "Status eines Mähers mit Tasten für Mähen und Rückkehr zur Station.",
+        "es": "Estado de un cortacésped, con botones de corte y vuelta a la estación."
+      },
+      "icon": "scissors",
+      "action_timeout_seconds": 180,
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Mower",
+            "fr": "Tondeuse",
+            "de": "Mäher",
+            "es": "Cortacésped"
+          },
+          "required": false
+        }
+      ]
     }
   ]
 }

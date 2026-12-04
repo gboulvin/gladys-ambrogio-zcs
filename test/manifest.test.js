@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { DEVICE_BLUEPRINTS, SCENE_TRIGGER_KEYS } from '../src/devices/index.js';
+import { ERROR_TRIGGER, OFFLINE_TRIGGER, STATE_CHANGED_TRIGGER, STATES } from '../src/mowers.js';
 import { SCENE_ACTIONS } from '../src/scenes.js';
 import { WIDGETS } from '../src/widgets.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
@@ -29,8 +29,11 @@ const allFields = [
   ...(manifest.widgets ?? []).flatMap((widget) => widget.settings ?? []),
 ];
 
-// Actions registered outside the blueprints (see index.js).
-const REGISTRY_LEVEL_ACTIONS = ['identify'];
+// Actions registered in index.js with gladys.onAction.
+const REGISTERED_ACTIONS = ['test_connection', 'wake_up'];
+
+// Every trigger the code fires (src/mowers.js).
+const SCENE_TRIGGER_KEYS = [STATE_CHANGED_TRIGGER, ERROR_TRIGGER, OFFLINE_TRIGGER];
 
 // Manifest fields older Gladys releases reject as unknown, with the first
 // release accepting them. The store validator refuses a manifest whose
@@ -58,12 +61,12 @@ function isAtLeast(version, required) {
 }
 
 test('every manifest action has a registered handler', () => {
-  const handled = new Set([
-    ...DEVICE_BLUEPRINTS.flatMap((bp) => Object.keys(bp.actions ?? {})),
-    ...REGISTRY_LEVEL_ACTIONS,
-  ]);
-  for (const action of manifest.actions ?? []) {
-    assert.ok(handled.has(action.key), `manifest action "${action.key}" has no handler`);
+  const declared = keysOf(manifest.actions);
+  for (const key of REGISTERED_ACTIONS) {
+    assert.ok(declared.includes(key), `action "${key}" is registered but not declared`);
+  }
+  for (const key of declared) {
+    assert.ok(REGISTERED_ACTIONS.includes(key), `manifest action "${key}" has no handler`);
   }
 });
 
@@ -201,4 +204,43 @@ test('field placeholders are multi-language objects', () => {
     assert.equal(typeof field.placeholder, 'object', `field "${field.key}": placeholder`);
     assert.ok(field.placeholder.en, `field "${field.key}": placeholder needs an English text`);
   }
+});
+
+test('the integration only needs the cloud', () => {
+  assert.deepEqual(manifest.transports, ['cloud']);
+});
+
+// Every multi-language text of the manifest carries the four languages.
+function collectTexts(node, path, found) {
+  if (Array.isArray(node)) {
+    node.forEach((item, i) => collectTexts(item, `${path}[${i}]`, found));
+  } else if (node && typeof node === 'object') {
+    if (typeof node.en === 'string') {
+      found.push([path, node]);
+    } else {
+      for (const [key, value] of Object.entries(node)) {
+        collectTexts(value, `${path}.${key}`, found);
+      }
+    }
+  }
+}
+
+test('every text of the manifest exists in en, fr, de and es', () => {
+  const found = [];
+  collectTexts(manifest, 'manifest', found);
+  assert.ok(found.length > 20);
+  for (const [path, texts] of found) {
+    for (const lang of ['en', 'fr', 'de', 'es']) {
+      assert.ok(texts[lang], `${path} lacks the "${lang}" text`);
+    }
+  }
+});
+
+test('the state filter of the trigger lists every robot state', () => {
+  const trigger = manifest.scene_triggers.find((t) => t.key === STATE_CHANGED_TRIGGER);
+  const options = trigger.fields.find((f) => f.key === 'state').options.map((o) => o.value);
+  assert.deepEqual(
+    options,
+    STATES.map((s) => s.key),
+  );
 });
